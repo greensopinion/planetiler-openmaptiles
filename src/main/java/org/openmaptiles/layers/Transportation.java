@@ -198,7 +198,7 @@ public class Transportation implements
       entry(FieldValues.CLASS_PATH, z13Paths ? 13 : 14),
       entry(FieldValues.CLASS_TRACK, 14),
       entry(FieldValues.CLASS_SERVICE, 13),
-      entry(FieldValues.CLASS_MINOR, 13),
+      entry(FieldValues.CLASS_MINOR, 11),
       entry(FieldValues.CLASS_RACEWAY, 12),
       entry(FieldValues.CLASS_TERTIARY, 11),
       entry(FieldValues.CLASS_BUSWAY, 11),
@@ -568,9 +568,9 @@ public class Transportation implements
 
     int minzoom;
     if ("pier".equals(element.manMade())) {
-      minzoom = 13;
+      minzoom = 11;
     } else if (isResidentialOrUnclassified(highway)) {
-      minzoom = 12;
+      minzoom = 11;
     } else {
       String baseClass = highwayClass.replace("_construction", "");
       minzoom = switch (baseClass) {
