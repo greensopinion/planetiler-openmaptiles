@@ -55,8 +55,9 @@ public class StyleAttributeFilter {
     // boundary layer - uses "admin_level" and "maritime" attributes
     LAYER_ATTRIBUTES.put("boundary", Set.of("admin_level", "maritime"));
     
-    // building layer - no specific attributes in style filters/paint
-    LAYER_ATTRIBUTES.put("building", Set.of());
+    // building layer - fill-extrusion uses "render_height" and "render_min_height",
+    // and "hide_3d" filters out outlines of multi-part buildings. "colour" is unused.
+    LAYER_ATTRIBUTES.put("building", Set.of("render_height", "render_min_height", "hide_3d"));
     
     // place layer - uses "class", "name", "name_en", "rank"
     LAYER_ATTRIBUTES.put("place", Set.of(

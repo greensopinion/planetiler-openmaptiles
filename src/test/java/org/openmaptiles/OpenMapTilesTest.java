@@ -126,9 +126,30 @@ class OpenMapTilesTest {
   }
 
   @Test
-  void testContainsBuildings() {
+  void testContainsBuildings() throws IOException {
     assertFeatureNear(mbtiles, "building", Map.of(), 7.41919, 43.73401, 14, 14);
     assertNumFeatures("building", Map.of(), 14, 1316, Polygon.class);
+
+    // every z14 building keeps the attributes needed for fill-extrusion, and nothing else
+    int buildings = 0;
+    for (var tileEntry : TestUtils.getTiles(mbtiles)) {
+      if (tileEntry.coord().z() != 14) {
+        continue;
+      }
+      for (VectorTile.Feature feature : VectorTile.decode(gunzip(tileEntry.bytes()))) {
+        if (!"building".equals(feature.layer())) {
+          continue;
+        }
+        buildings++;
+        var tags = feature.tags();
+        Assertions.assertTrue(tags.containsKey("render_height"), () -> "missing render_height: " + tags);
+        Assertions.assertTrue(tags.containsKey("render_min_height"), () -> "missing render_min_height: " + tags);
+        Assertions.assertFalse(tags.containsKey("colour"), () -> "unexpected colour: " + tags);
+        Assertions.assertTrue(Set.of("render_height", "render_min_height", "hide_3d").containsAll(tags.keySet()),
+          () -> "unexpected attributes: " + tags);
+      }
+    }
+    Assertions.assertTrue(buildings > 0, "no z14 building features found");
   }
 
 

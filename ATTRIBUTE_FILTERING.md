@@ -24,7 +24,7 @@ This utility class defines which attributes each layer should retain based on yo
 - `transportation` - class, brunnel, ramp
 - `waterway` - brunnel, class
 - `boundary` - admin_level, maritime
-- `building` - no attributes (only geometry needed)
+- `building` - render_height, render_min_height, hide_3d (for `fill-extrusion`; `colour` is removed)
 - `place` - class, name, name_en, rank
 - `poi` - class, name, name_en, rank
 - `transportation_name` - class, name, name_en
