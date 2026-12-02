@@ -117,8 +117,19 @@ public class Park implements
     }
   }
 
+  // Upstream also maps aboriginal lands and historic areas to park. Our styles draw every park feature as parkland,
+  // so we keep only the polygons that upstream mapped before #318.
+  private static boolean isParkland(Tables.OsmParkPolygon element) {
+    return "nature_reserve".equals(element.leisure()) ||
+      "national_park".equals(element.boundary()) ||
+      "protected_area".equals(element.boundary());
+  }
+
   @Override
   public void process(Tables.OsmParkPolygon element, FeatureCollector features) {
+    if (!isParkland(element)) {
+      return;
+    }
     String clazz = parkClass(element);
 
     // park shape

@@ -292,12 +292,6 @@ class PlaceTest extends AbstractLayerTest {
     assertFeatures(0, List.of(Map.of(
       "_layer", "boundary"
     ), Map.of(
-      "_layer", "park",
-      "_type", "polygon"
-    ), Map.of(
-      "_layer", "park",
-      "_type", "point"
-    ), Map.of(
       "_layer", "place",
       "class", "aboriginal_lands",
       "name", "Seminole Nation",
@@ -319,12 +313,6 @@ class PlaceTest extends AbstractLayerTest {
 
     assertFeatures(0, List.of(Map.of(
       "_layer", "boundary"
-    ), Map.of(
-      "_layer", "park",
-      "_type", "polygon"
-    ), Map.of(
-      "_layer", "park",
-      "_type", "point"
     ), Map.of(
       "_layer", "place",
       "class", "aboriginal_lands",

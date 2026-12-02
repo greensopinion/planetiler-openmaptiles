@@ -161,32 +161,6 @@ class ParkTest extends AbstractLayerTest {
       ),
       org.junit.jupiter.params.provider.Arguments.of(
         Map.of(
-          "boundary", "aboriginal_lands",
-          "leisure", "recreation_ground"
-        ),
-        "recreation_ground"
-      ),
-      org.junit.jupiter.params.provider.Arguments.of(
-        Map.of(
-          "boundary", "aboriginal_lands",
-          "leisure", "some_other_leisure_value"
-        ),
-        "nature_reserve"
-      ),
-      org.junit.jupiter.params.provider.Arguments.of(
-        Map.of(
-          "historic", "archaeological_site"
-        ),
-        "historic"
-      ),
-      org.junit.jupiter.params.provider.Arguments.of(
-        Map.of(
-          "boundary", "aboriginal_lands"
-        ),
-        "nature_reserve"
-      ),
-      org.junit.jupiter.params.provider.Arguments.of(
-        Map.of(
           "boundary", "protected_area",
           "protected_area", "forest_reserve"
         ),
@@ -230,5 +204,21 @@ class ParkTest extends AbstractLayerTest {
       "_type", "polygon",
       "class", expectedClazz
     )), process(polygonFeature(props)));
+  }
+
+  static Stream<Map<String, Object>> testNotParklandTags() {
+    return Stream.of(
+      Map.of("boundary", "aboriginal_lands"),
+      Map.of("boundary", "aboriginal_lands", "leisure", "recreation_ground"),
+      Map.of("historic", "archaeological_site"),
+      Map.of("historic", "battlefield"),
+      Map.of("historic", "district")
+    );
+  }
+
+  @ParameterizedTest
+  @MethodSource("testNotParklandTags")
+  void testNotParkland(Map<String, Object> props) {
+    assertFeatures(13, List.of(), process(polygonFeature(props)));
   }
 }
