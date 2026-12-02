@@ -154,6 +154,21 @@ class UniversalAttributeFilterTest {
   }
 
   @Test
+  void testTransportationKeepsPathSubclassAndSurface() throws GeometryException {
+    var path = new VectorTile.Feature(
+      "transportation",
+      1,
+      VectorTile.encodeGeometry(TestUtils.newLineString(0, 0, 10, 10)),
+      new HashMap<>(Map.of("class", "path", "subclass", "footway", "surface", "paved", "access", "no")),
+      0
+    );
+
+    var result = StyleAttributeFilter.filterAttributes("transportation", 14, List.of(path));
+
+    assertEquals(Map.of("class", "path", "subclass", "footway", "surface", "paved"), result.getFirst().tags());
+  }
+
+  @Test
   void testWrapRequiresLayerPostProcessor() {
     Object notAPostProcessor = new Object();
     

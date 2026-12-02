@@ -46,8 +46,8 @@ public class StyleAttributeFilter {
     // aeroway layer - uses "class" attribute in filters and paint
     LAYER_ATTRIBUTES.put("aeroway", Set.of("class"));
     
-    // transportation layer - uses "class", "brunnel", "ramp" attributes
-    LAYER_ATTRIBUTES.put("transportation", Set.of("class", "brunnel", "ramp"));
+    // transportation layer - uses "class", "brunnel", "ramp", and "subclass" and "surface" in the path filters
+    LAYER_ATTRIBUTES.put("transportation", Set.of("class", "brunnel", "ramp", "subclass", "surface"));
     
     // waterway layer - uses "brunnel" and "class" attributes
     LAYER_ATTRIBUTES.put("waterway", Set.of("brunnel", "class"));
