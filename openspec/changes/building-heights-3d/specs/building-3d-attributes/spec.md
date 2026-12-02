@@ -24,14 +24,18 @@ Every `building` feature in a z14 tile SHALL carry `render_height` and `render_m
 - **THEN** every `building` feature in the written tile still has `render_height` and `render_min_height`
 
 ### Requirement: Building outlines are marked so they are not extruded
-A `building` feature that is the `outline` member of an OSM `type=building` relation SHALL carry `hide_3d` = true. Other building features SHALL NOT carry `hide_3d`.
+A `building` feature SHALL carry `hide_3d` = true when it is the `outline` member of an OSM `type=building` relation, or when OSM `building:part` polygons cover more than half of its area. Other building features SHALL NOT carry `hide_3d`.
 
 #### Scenario: Outline of a multi-part building
 - **WHEN** a building polygon is the `outline` member of a `type=building` relation
 - **THEN** its z14 feature has `hide_3d` = true
 
+#### Scenario: Outline mostly covered by parts
+- **WHEN** a building polygon is not the outline of a `type=building` relation, and `building:part` polygons cover 80% of its area
+- **THEN** its z14 feature has `hide_3d` = true
+
 #### Scenario: Ordinary building
-- **WHEN** a building polygon is not the outline of a `type=building` relation
+- **WHEN** a building polygon is not the outline of a `type=building` relation, and `building:part` polygons cover at most half of its area
 - **THEN** its z14 feature has no `hide_3d` attribute
 
 ### Requirement: Building features carry no unused attributes

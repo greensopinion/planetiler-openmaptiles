@@ -56,7 +56,7 @@ import org.openmaptiles.Layer;
 public class OpenMapTilesSchema {
   public static final String NAME = "OpenMapTiles";
   public static final String DESCRIPTION = "A tileset showcasing all layers in OpenMapTiles. https://openmaptiles.org";
-  public static final String VERSION = "3.15.0";
+  public static final String VERSION = "3.16.0";
   public static final String ATTRIBUTION =
     "<a href=\"https://www.openmaptiles.org/\" target=\"_blank\">&copy; OpenMapTiles</a> <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>";
   public static final List<String> LANGUAGES = List.of("af", "am", "ar", "az", "be", "bg", "bn", "br", "bs", "ca", "co",
@@ -81,7 +81,7 @@ public class OpenMapTilesSchema {
       new org.openmaptiles.layers.WaterName(translations, config, stats),
       new org.openmaptiles.layers.TransportationName(translations, config, stats),
       new org.openmaptiles.layers.Place(translations, config, stats),
-//      new org.openmaptiles.layers.Housenumber(translations, config, stats),
+      new org.openmaptiles.layers.Housenumber(translations, config, stats),
       new org.openmaptiles.layers.Poi(translations, config, stats),
       new org.openmaptiles.layers.AerodromeLabel(translations, config, stats)
     );
@@ -619,11 +619,12 @@ public class OpenMapTilesSchema {
     }
   }
   /**
-   * The park layer in OpenMapTiles contains natural and protected areas from OpenStreetMap, such as parks tagged with
-   * <a href="https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dnational_park"><code>boundary=national_park</code></a>,
+   * The park layer contains large area features from OpenStreetMap tagged with
+   * <a href="http://wiki.openstreetmap.org/wiki/Tag:boundary%3Dnational_park"><code>boundary=national_park</code></a>,
    * <a href=
-   * "https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dprotected_area"><code>boundary=protected_area</code></a>, or
-   * <a href="https://wiki.openstreetmap.org/wiki/Tag:leisure%3Dnature_reserve"><code>leisure=nature_reserve</code></a>.
+   * "http://wiki.openstreetmap.org/wiki/Tag:boundary%3Dprotected_area"><code>boundary=protected_area</code></a>,
+   * <a href="http://wiki.openstreetmap.org/wiki/Tag:leisure%3Dnature_reserve"><code>leisure=nature_reserve</code></a>,
+   * or select values of <a href="http://wiki.openstreetmap.org/wiki/Key:historic"><code>historic= </code></a>.
    *
    * Generated from
    * <a href="https://github.com/openmaptiles/openmaptiles/blob/master/layers/park/park.yaml">park.yaml</a>
@@ -641,10 +642,12 @@ public class OpenMapTilesSchema {
     final class Fields {
       /**
        * Use the <strong>class</strong> to differentiate between different kinds of features in the <code>parks</code>
-       * layer. The class for <code>boundary=protected_area</code> parks is the lower-case of the
-       * <a href="http://wiki.openstreetmap.org/wiki/key:protection_title"><code>protection_title</code></a> value with
-       * blanks replaced by <code>_</code>. <code>national_park</code> is the class of
-       * <code>protection_title=National Park</code> and <code>boundary=national_park</code>.
+       * layer. For <code>boundary=protected_area</code> parks, the class is determined by the
+       * <a href="http://wiki.openstreetmap.org/wiki/key:protected_area"><code>protected_area</code></a> tag value,
+       * falling back to the
+       * <a href="http://wiki.openstreetmap.org/wiki/key:protection_title"><code>protection_title</code></a> value if
+       * not present, and defaulting to <code>protected_area</code> if neither is available. <code>national_park</code>
+       * is the class of <code>protection_title=National Park</code> and <code>boundary=national_park</code>.
        * <code>nature_reserve</code> is the class of <code>protection_title=Nature Reserve</code> and
        * <code>leisure=nature_reserve</code>. The class for other
        * <a href="http://wiki.openstreetmap.org/wiki/key:protection_title"><code>protection_title</code></a> values is
@@ -1835,6 +1838,7 @@ public class OpenMapTilesSchema {
        * <li>castle
        * <li>atm
        * <li>fuel
+       * <li>zoo
        * </ul>
        */
       public static final String CLASS = "class";
@@ -1854,9 +1858,10 @@ public class OpenMapTilesSchema {
        * <a href="http://wiki.openstreetmap.org/wiki/Key:aerialway"><code>aerialway</code></a>,
        * <a href="http://wiki.openstreetmap.org/wiki/Key:building"><code>building</code></a>,
        * <a href="http://wiki.openstreetmap.org/wiki/Key:highway"><code>highway</code></a>,
-       * <a href="https://wiki.openstreetmap.org/wiki/Key:office"><code>office</code></a> or
-       * <a href="http://wiki.openstreetmap.org/wiki/Key:waterway"><code>waterway</code></a> tag. Use this to do more
-       * precise styling.
+       * <a href="https://wiki.openstreetmap.org/wiki/Key:office"><code>office</code></a>,
+       * <a href="http://wiki.openstreetmap.org/wiki/Key:waterway"><code>waterway</code></a> or
+       * <a href="http://wiki.openstreetmap.org/wiki/Key:zoo"><code>zoo</code></a> tag. Use this to do more precise
+       * styling.
        */
       public static final String SUBCLASS = "subclass";
       /**
@@ -1932,10 +1937,12 @@ public class OpenMapTilesSchema {
       public static final String CLASS_CASTLE = "castle";
       public static final String CLASS_ATM = "atm";
       public static final String CLASS_FUEL = "fuel";
-      public static final Set<String> CLASS_VALUES = Set.of("shop", "office", "town_hall", "golf", "fast_food", "park",
-        "bus", "railway", "aerialway", "entrance", "campsite", "laundry", "grocery", "library", "college", "lodging",
-        "ice_cream", "post", "cafe", "school", "alcohol_shop", "bar", "harbor", "car", "hospital", "cemetery",
-        "attraction", "beer", "music", "stadium", "art_gallery", "clothing_store", "swimming", "castle", "atm", "fuel");
+      public static final String CLASS_ZOO = "zoo";
+      public static final Set<String> CLASS_VALUES =
+        Set.of("shop", "office", "town_hall", "golf", "fast_food", "park", "bus", "railway", "aerialway", "entrance",
+          "campsite", "laundry", "grocery", "library", "college", "lodging", "ice_cream", "post", "cafe", "school",
+          "alcohol_shop", "bar", "harbor", "car", "hospital", "cemetery", "attraction", "beer", "music", "stadium",
+          "art_gallery", "clothing_store", "swimming", "castle", "atm", "fuel", "zoo");
     }
     /** Complex mappings to generate attribute values from OSM element tags in the poi layer. */
     final class FieldMappings {
@@ -1999,7 +2006,9 @@ public class OpenMapTilesSchema {
         MultiExpression.entry("swimming", matchAny("subclass", "swimming_area", "swimming")),
         MultiExpression.entry("castle", matchAny("subclass", "castle", "ruins")),
         MultiExpression.entry("atm", matchAny("subclass", "atm")),
-        MultiExpression.entry("fuel", matchAny("subclass", "fuel", "charging_station"))));
+        MultiExpression.entry("fuel", matchAny("subclass", "fuel", "charging_station")),
+        MultiExpression.entry("zoo", matchAny("subclass", "zoo", "enclosure'", "petting_zoo", "aviary", "wildlife_park",
+          "birds", "safari_park", "butterfly", "falconry", "reptile", "terrarium"))));
     }
   }
   /**
