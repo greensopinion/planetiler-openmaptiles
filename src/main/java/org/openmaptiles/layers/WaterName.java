@@ -142,7 +142,7 @@ public class WaterName implements
           importantMarinePoints.put(name, new NaturalEarthRegion(feature.worldGeometry(), scalerank));
         } catch (GeometryException e) {
           e.log(stats, "ne_marine_polys",
-            "Error getting geometry for natural earth feature " + table + " " + feature.getTag("ogc_fid"));
+            "Error getting geometry for natural earth feature " + table + " " + feature.getTag("ne_id"));
         }
       }
     }
@@ -216,7 +216,7 @@ public class WaterName implements
 
   @Override
   public void process(Tables.OsmWaterPolygon element, FeatureCollector features) {
-    if (nullIfEmpty(element.name()) != null) {
+    if (nullIfEmpty(element.name()) != null && !"swimming_pool".equals(element.leisure())) {
       Geometry centerlineGeometry = lakeCenterlines.get(element.source().id());
       int minzoomCL = MINZOOM_BAY;
       String place = element.place();

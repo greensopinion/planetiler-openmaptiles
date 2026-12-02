@@ -131,7 +131,7 @@ public class Transportation implements
   );
   private static final Set<String> SURFACE_UNPAVED_VALUES = Set.of(
     "unpaved", "compacted", "dirt", "earth", "fine_gravel", "grass", "grass_paver", "gravel", "gravel_turf", "ground",
-    "ice", "mud", "pebblestone", "salt", "sand", "snow", "woodchips"
+    "ice", "mud", "pebblestone", "salt", "sand", "snow", "woodchips", "rock", "clay", "laterite"
   );
   private static final Set<String> SURFACE_PAVED_VALUES = Set.of(
     "paved", "asphalt", "cobblestone", "concrete", "concrete:lanes", "concrete:plates", "metal",
@@ -191,7 +191,7 @@ public class Transportation implements
     this.stats = stats;
     z13Paths = config.arguments().getBoolean(
       "transportation_z13_paths",
-      "transportation(_name) layer: show all paths on z13",
+      "transportation: show all paths at z13",
       false
     );
     MINZOOMS = Map.ofEntries(
@@ -421,7 +421,7 @@ public class Transportation implements
       if (refMatcher.find()) {
         if (greatBritain == null) {
           if (!loggedNoGb.get() && loggedNoGb.compareAndSet(false, true)) {
-            LOGGER.warn("No GB polygon for inferring route network types");
+            LOGGER.debug("No GB polygon for inferring route network types");
           }
         } else {
           try {
@@ -449,7 +449,7 @@ public class Transportation implements
       if (refMatcher.find()) {
         if (ireland == null) {
           if (!loggedNoIreland.get() && loggedNoIreland.compareAndSet(false, true)) {
-            LOGGER.warn("No IE polygon for inferring route network types");
+            LOGGER.debug("No IE polygon for inferring route network types");
           }
         } else {
           try {
@@ -498,7 +498,8 @@ public class Transportation implements
       if (isPierPolygon(element)) {
         return;
       }
-      int minzoom = getMinzoom(element, highwayClass);
+      var minZoomAndNewClass = getMinzoomAndClass(element, highwayClass);
+      int minzoom = minZoomAndNewClass.minzoom;
 
       if (minzoom > config.maxzoom()) {
         return;
@@ -521,7 +522,7 @@ public class Transportation implements
           case 12,13 -> 0.2;
           default -> 0.1;
         })
-        .setAttr(Fields.CLASS, highwayClass)
+        .setAttr(Fields.CLASS, coalesce(minZoomAndNewClass.classOverride, highwayClass))
         .setAttr(Fields.SUBCLASS, highwaySubclass(highwayClass, element.publicTransport(), highway))
         .setAttr(Fields.NETWORK, networkType != null ? networkType.name : null)
         .setAttrWithMinSize(Fields.BRUNNEL, brunnel(element.isBridge(), element.isTunnel(), element.isFord()), 4, 4, 12)
@@ -555,7 +556,22 @@ public class Transportation implements
     }
   }
 
-  int getMinzoom(Tables.OsmHighwayLinestring element, String highwayClass) {
+  private static final double TRUNK_Z0_UPGRADE_LENGTH = GeoUtils.metersToPixelAtEquator(0, 500);
+
+  private boolean isTrunkZ5MergeableLength(Tables.OsmHighwayLinestring element) {
+    try {
+      return element.source().length() < TRUNK_Z0_UPGRADE_LENGTH;
+    } catch (GeometryException e) {
+      e.log(stats, "omt_transportation_trunk_length",
+        "Unable to get feature length for trunk upgrade: " + element.source().id());
+      return false;
+    }
+  }
+
+  record MinZoomAndNewClass(int minzoom, ZoomFunction<String> classOverride) {}
+
+  MinZoomAndNewClass getMinzoomAndClass(Tables.OsmHighwayLinestring element, String highwayClass) {
+    ZoomFunction<String> highwayClassOverride = null;
     List<RouteRelation> routeRelations = getRouteRelations(element);
     int routeRank = 3;
     for (var rel : routeRelations) {
@@ -579,11 +595,20 @@ public class Transportation implements
           (z13Paths || !nullOrEmpty(element.name()) || routeRank <= 2 || !nullOrEmpty(element.sacScale())) ? 13 : 14;
         case FieldValues.CLASS_TRUNK -> {
           boolean z5trunk = isTrunkForZ5(highway, routeRelations);
+
+          // Allow small trunk segments to be processed at z5 so they can merge with surrounding motorways
+          if (isTrunkZ5MergeableLength(element)) {
+            z5trunk = true;
+            highwayClassOverride =
+              z -> z <= 5 ? highwayClass.replace(baseClass, FieldValues.CLASS_MOTORWAY) : highwayClass;
+          }
+
           // and if it is good for Z5, it may be good also for Z4 (see CLASS_MOTORWAY bellow):
           String clazz = FieldValues.CLASS_TRUNK;
           if (z5trunk && isMotorwayWithNetworkForZ4(routeRelations)) {
             clazz = FieldValues.CLASS_MOTORWAY;
             z5trunk = false;
+            highwayClassOverride = null;
           }
           yield (z5trunk) ? 5 : MINZOOMS.getOrDefault(clazz, Integer.MAX_VALUE);
         }
@@ -596,7 +621,7 @@ public class Transportation implements
     if (isLink(highway) || isLink(construction)) {
       minzoom = Math.max(minzoom, 9);
     }
-    return minzoom;
+    return new MinZoomAndNewClass(minzoom, highwayClassOverride);
   }
 
   private boolean isPierPolygon(Tables.OsmHighwayLinestring element) {
